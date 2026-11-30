@@ -1,0 +1,46 @@
+M6HW1 Choose Your Own Adventure
+Student: gibsonj
+
+Game Goal
+The player is trapped in an old greenhouse complex and must find a gate key,
+unlock the courtyard gate, and escape.
+
+Rooms and Exits
+1. Entrance Hall
+   north: Library
+   south: Greenhouse
+   east: Courtyard (locked)
+
+2. Greenhouse
+   north: Entrance Hall
+
+3. Library
+   south: Entrance Hall
+
+4. Courtyard
+   west: Entrance Hall
+   This room is the winning ending.
+
+Interaction and Dialog
+- A sign in the Entrance Hall explains that the courtyard gate needs a key.
+- A note in the Library says the key is hidden among the plants.
+- A sign at the game start explains the overall objective.
+- The player can inspect rooms, take the key, check inventory, and unlock the gate.
+
+Lock and Key Situation
+The gate key is located beneath a flowerpot in the Greenhouse. The player must
+take it, return to the Entrance Hall, and use "unlock gate". The east exit to
+the Courtyard is blocked until that action is completed.
+
+Ending
+Entering the Courtyard after unlocking the gate displays a win message and
+ends the game. The player can also quit at any time.
+
+Commands
+- north/n, east/e, south/s, west/w
+- take key
+- unlock gate
+- look/l
+- inventory/i
+- help/h
+- quit/q
