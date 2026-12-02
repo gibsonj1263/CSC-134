@@ -1,7 +1,7 @@
 /*
 CSC - 134
 M6HW1 - Choose Your Own Adventure (Gold)
-gibsonj
+[Gibsonj] - [GPT-6 Luna]
 11/30/26
 */
 
