@@ -2,7 +2,7 @@
 
 ## Goal
 
-Find the gate key in the Greenhouse, return to the Entrance Hall, unlock the gate, and enter the Courtyard to escape.
+Find the gate key, return to the Entrance Hall, unlock the gate, and enter the Courtyard to escape.
 
 ## Rooms
 
