@@ -35,11 +35,7 @@ enum Item {
 
 void showHelp() {
     cout << "Commands: north/n, east/e, south/s, west/w" << endl;
-    cout << "          search, take key, unlock gate, pull lever, look, inventory, quit/q" << endl;
-}
-
-void look(int currentRoom, const string roomNames[]) {
-    cout << "You search the " << roomNames[currentRoom] << " carefully." << endl;
+    cout << "          search, take key, unlock gate, pull lever, inventory, quit/q" << endl;
 }
 
 void takeItem(const string& itemName, int currentRoom, bool keyFound, bool& hasKey, bool& keyTaken) {
@@ -213,8 +209,6 @@ int main() {
             } else {
                 cout << "You have already found and read the note." << endl;
             }
-        } else if (command == "look" || command == "l") {
-            look(currentRoom, roomNames);
         } else if (command == "take") {
             string itemName;
             commandInput >> itemName;
