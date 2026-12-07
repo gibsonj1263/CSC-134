@@ -11,7 +11,7 @@ Find the gate key in the Greenhouse, return to the Entrance Hall, unlock the gat
 | Entrance Hall | A quiet hall with portraits watching every move. | North to the Library, east to the Courtyard, and south to the Greenhouse. A sign points east to the courtyard gate. |
 | Greenhouse | Warm sunlight shines on rows of plants and dusty pots. | North to the Entrance Hall. The gate key is beneath a red flowerpot until collected. |
 | Library | Tall shelves hold old books beneath a brass reading lamp. | South to the Entrance Hall. A note hints that the key is where the plants grow. |
-| Courtyard | The locked gate to freedom stands before you. | West to the Entrance Hall. The player can enter from the Entrance Hall only after unlocking the gate. |
+| Courtyard | The locked gate to freedom stands before you. | East of the Entrance Hall. The player can enter from the Entrance Hall only after unlocking the gate. |
 
 ## Item
 
