@@ -35,7 +35,7 @@ enum Item {
 
 void showHelp() {
     cout << "Commands: north/n, east/e, south/s, west/w" << endl;
-    cout << "          search shelves/flowerpot, take key/note, read/use note, unlock gate" << endl;
+    cout << "          search shelf/pot, take key/note, read/use note, unlock gate" << endl;
     cout << "          pull lever, inventory, quit/q" << endl;
 }
 
@@ -222,21 +222,21 @@ int main() {
 
             if (target.empty()) {
                 if (currentRoom == LIBRARY) {
-                    cout << "Search where? Try 'search shelves'." << endl;
+                    cout << "Search where? Try 'search shelf'." << endl;
                 } else if (currentRoom == GREENHOUSE) {
-                    cout << "Search where? Try 'search flowerpot'." << endl;
+                    cout << "Search where? Try 'search pot'." << endl;
                 } else {
                     cout << "There is nothing here that needs searching." << endl;
                 }
-            } else if (currentRoom == GREENHOUSE && target != "flowerpot") {
-                cout << "You find nothing useful there. Try searching the flowerpot." << endl;
+            } else if (currentRoom == GREENHOUSE && target != "pot") {
+                cout << "You find nothing useful there. Try 'search pot'." << endl;
             } else if (currentRoom == GREENHOUSE && !keyFound) {
                 keyFound = true;
                 cout << "You search beneath a red flowerpot and find a brass gate key." << endl;
             } else if (currentRoom == GREENHOUSE) {
                 cout << "You have already found the gate key beneath the red flowerpot." << endl;
-            } else if (currentRoom == LIBRARY && target != "shelves") {
-                cout << "You find nothing useful there. Try searching the shelves." << endl;
+            } else if (currentRoom == LIBRARY && target != "shelf") {
+                cout << "You find nothing useful there. Try 'search shelf'." << endl;
             } else if (currentRoom != LIBRARY) {
                 cout << "There is nothing here that needs searching." << endl;
             } else if (!noteFound) {
@@ -245,7 +245,7 @@ int main() {
             } else if (hasNote) {
                 cout << "You already took the note from the shelves." << endl;
             } else {
-                cout << "You have already found the note on the shelves." << endl;
+                cout << "The note is still on the shelf. Use 'take note' to pick it up." << endl;
             }
         } else if (command == "take") {
             string itemName;
