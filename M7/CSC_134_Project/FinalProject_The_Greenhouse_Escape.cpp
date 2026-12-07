@@ -88,7 +88,8 @@ int main() {
         "Entrance Hall",
         "Greenhouse",
         "Library",
-        "Courtyard"
+        "Courtyard",
+        "Dungeon"
     };
 
     string roomDescriptions[NUM_ROOMS] = {
