@@ -35,10 +35,12 @@ enum Item {
 
 void showHelp() {
     cout << "Commands: north/n, east/e, south/s, west/w" << endl;
-    cout << "          search, take key, unlock gate, pull lever, inventory, quit/q" << endl;
+    cout << "          search shelves/flowerpot, take key/note, read/use note, unlock gate" << endl;
+    cout << "          pull lever, inventory, quit/q" << endl;
 }
 
-void takeItem(const string& itemName, int currentRoom, bool keyFound, bool& hasKey, bool& keyTaken) {
+void takeItem(const string& itemName, int currentRoom, bool keyFound, bool noteFound,
+              bool& hasKey, bool& keyTaken, bool& hasNote) {
     if (itemName.empty()) {
         cout << "Take what?" << endl;
     } else if (itemName == "key" && currentRoom == GREENHOUSE && !keyFound) {
@@ -47,6 +49,15 @@ void takeItem(const string& itemName, int currentRoom, bool keyFound, bool& hasK
         hasKey = true;
         keyTaken = true;
         cout << "You pick up the gate key." << endl;
+    } else if (itemName == "note" && hasNote) {
+        cout << "You already have the note." << endl;
+    } else if (itemName == "note" && !noteFound) {
+        cout << "Search the library shelves first." << endl;
+    } else if (itemName == "note" && currentRoom != LIBRARY) {
+        cout << "The note is in the Library." << endl;
+    } else if (itemName == "note") {
+        hasNote = true;
+        cout << "You add the note to your inventory." << endl;
     } else if (keyTaken || hasKey) {
         cout << "You already have the gate key." << endl;
     } else {
@@ -67,12 +78,18 @@ void unlockGate(const string& target, int currentRoom, bool hasKey, bool& gateUn
     }
 }
 
-void showInventory(bool hasKey) {
+void showInventory(bool hasKey, bool hasNote) {
+    cout << "Inventory:";
     if (hasKey) {
-        cout << "Inventory: gate key" << endl;
-    } else {
-        cout << "Inventory: empty" << endl;
+        cout << " gate key";
     }
+    if (hasNote) {
+        cout << " note";
+    }
+    if (!hasKey && !hasNote) {
+        cout << " empty";
+    }
+    cout << endl;
 }
 
 int main() {
@@ -119,6 +136,7 @@ int main() {
     bool keyTaken = false;
     bool keyFound = false;
     bool noteFound = false;
+    bool hasNote = false;
     bool trapped = false;
     int currentRoom = ENTRANCE;
 
@@ -196,18 +214,38 @@ int main() {
         if (command == "help" || command == "h") {
             showHelp();
         } else if (command == "search") {
-            if (currentRoom == GREENHOUSE && !keyFound) {
+            string target;
+            commandInput >> target;
+            for (char &character : target) {
+                character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
+            }
+
+            if (target.empty()) {
+                if (currentRoom == LIBRARY) {
+                    cout << "Search where? Try 'search shelves'." << endl;
+                } else if (currentRoom == GREENHOUSE) {
+                    cout << "Search where? Try 'search flowerpot'." << endl;
+                } else {
+                    cout << "There is nothing here that needs searching." << endl;
+                }
+            } else if (currentRoom == GREENHOUSE && target != "flowerpot") {
+                cout << "You find nothing useful there. Try searching the flowerpot." << endl;
+            } else if (currentRoom == GREENHOUSE && !keyFound) {
                 keyFound = true;
                 cout << "You search beneath a red flowerpot and find a brass gate key." << endl;
             } else if (currentRoom == GREENHOUSE) {
                 cout << "You have already found the gate key beneath the red flowerpot." << endl;
+            } else if (currentRoom == LIBRARY && target != "shelves") {
+                cout << "You find nothing useful there. Try searching the shelves." << endl;
             } else if (currentRoom != LIBRARY) {
                 cout << "There is nothing here that needs searching." << endl;
             } else if (!noteFound) {
                 noteFound = true;
-                cout << "You search the shelves and find a note: 'The gate key was hidden where the plants grow.'" << endl;
+                cout << "You search the shelves and find a folded note. Take it to add it to your inventory." << endl;
+            } else if (hasNote) {
+                cout << "You already took the note from the shelves." << endl;
             } else {
-                cout << "You have already found and read the note." << endl;
+                cout << "You have already found the note on the shelves." << endl;
             }
         } else if (command == "take") {
             string itemName;
@@ -215,7 +253,7 @@ int main() {
             for (char &character : itemName) {
                 character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
             }
-            takeItem(itemName, currentRoom, keyFound, hasKey, keyTaken);
+            takeItem(itemName, currentRoom, keyFound, noteFound, hasKey, keyTaken, hasNote);
         } else if (command == "unlock") {
             string target;
             commandInput >> target;
@@ -238,8 +276,21 @@ int main() {
                 gameRunning = false;
                 cout << "The old lever groans. The floor opens beneath you, dropping you into a deep pit." << endl;
             }
+        } else if (command == "read" || command == "use") {
+            string itemName;
+            commandInput >> itemName;
+            for (char &character : itemName) {
+                character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
+            }
+            if (itemName != "note") {
+                cout << "You cannot read that." << endl;
+            } else if (!hasNote) {
+                cout << "You do not have a note to read." << endl;
+            } else {
+                cout << "The note reads: 'The gate key was hidden where the plants grow.'" << endl;
+            }
         } else if (command == "inventory" || command == "i") {
-            showInventory(hasKey);
+            showInventory(hasKey, hasNote);
         } else if (command == "quit" || command == "q") {
             gameRunning = false;
         } else {
