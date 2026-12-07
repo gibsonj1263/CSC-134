@@ -35,8 +35,8 @@ enum Item {
 
 void showHelp() {
     cout << "Commands: north/n, east/e, south/s, west/w" << endl;
-    cout << "          search shelf/pot, take key/note, read/use note, unlock gate" << endl;
-    cout << "          pull lever, inventory, quit/q" << endl;
+    cout << "          search shelf/shelves or pot/pots, take key/note" << endl;
+    cout << "          read/use note, unlock gate, pull lever, inventory, quit/q" << endl;
 }
 
 void takeItem(const string& itemName, int currentRoom, bool keyFound, bool noteFound,
@@ -84,7 +84,7 @@ void showInventory(bool hasKey, bool hasNote) {
         cout << " gate key";
     }
     if (hasNote) {
-        cout << " note";
+        cout << (hasKey ? ", note" : " note");
     }
     if (!hasKey && !hasNote) {
         cout << " empty";
@@ -222,21 +222,23 @@ int main() {
 
             if (target.empty()) {
                 if (currentRoom == LIBRARY) {
-                    cout << "Search where? Try 'search shelf'." << endl;
+                    cout << "Search where? Try 'search shelf' or 'search shelves'." << endl;
                 } else if (currentRoom == GREENHOUSE) {
-                    cout << "Search where? Try 'search pot'." << endl;
+                    cout << "Search where? Try 'search pot' or 'search pots'." << endl;
                 } else {
                     cout << "There is nothing here that needs searching." << endl;
                 }
-            } else if (currentRoom == GREENHOUSE && target != "pot") {
-                cout << "You find nothing useful there. Try 'search pot'." << endl;
+            } else if (currentRoom == GREENHOUSE && target != "pot" && target != "pots") {
+                cout << "You find nothing useful there. Try 'search pot' or 'search pots'." << endl;
             } else if (currentRoom == GREENHOUSE && !keyFound) {
                 keyFound = true;
-                cout << "You search beneath a red flowerpot and find a brass gate key." << endl;
+                cout << "You search beneath a red flowerpot and find a brass gate key. Use 'take key' to pick it up." << endl;
+            } else if (currentRoom == GREENHOUSE && keyTaken) {
+                cout << "You already took the gate key from beneath the red flowerpot." << endl;
             } else if (currentRoom == GREENHOUSE) {
-                cout << "You have already found the gate key beneath the red flowerpot." << endl;
-            } else if (currentRoom == LIBRARY && target != "shelf") {
-                cout << "You find nothing useful there. Try 'search shelf'." << endl;
+                cout << "The gate key is still beneath the red flowerpot. Use 'take key' to pick it up." << endl;
+            } else if (currentRoom == LIBRARY && target != "shelf" && target != "shelves") {
+                cout << "You find nothing useful there. Try 'search shelf' or 'search shelves'." << endl;
             } else if (currentRoom != LIBRARY) {
                 cout << "There is nothing here that needs searching." << endl;
             } else if (!noteFound) {
