@@ -93,7 +93,7 @@ void showInventory(bool hasKey, bool hasNote) {
     cout << endl;
 }
 
-int main() {
+void playGame() {
     const string DIRECTION_NAMES[NUM_DIRECTIONS] = {
         "north", "east", "south", "west"
     };
@@ -344,7 +344,41 @@ int main() {
         cout << "\nYou leave the greenhouse adventure unfinished." << endl;
     }
 
-    cout << "Thanks for playing!" << endl;
     cout << divider << endl;
+}
+
+int main() {
+    bool playAgain = true;
+
+    while (playAgain) {
+        playGame();
+
+        string choice;
+        bool validChoice = false;
+        cout << "\nWould you like to play again? (yes/y or no/n): ";
+        while (getline(cin, choice)) {
+            for (char &character : choice) {
+                character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
+            }
+
+            if (choice == "yes" || choice == "y") {
+                validChoice = true;
+                break;
+            }
+            if (choice == "no" || choice == "n") {
+                playAgain = false;
+                validChoice = true;
+                break;
+            }
+
+            cout << "Please enter yes/y or no/n: ";
+        }
+
+        if (!validChoice) {
+            playAgain = false;
+        }
+    }
+
+    cout << "\nThanks for playing!" << endl;
     return 0;
 }
