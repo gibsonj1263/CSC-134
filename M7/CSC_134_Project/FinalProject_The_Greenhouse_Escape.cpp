@@ -34,9 +34,10 @@ enum Item {
 };
 
 void showHelp() {
+    cout << "\nCOMMANDS" << endl;
+    cout << "--------" << endl;
     cout << "Commands: north/n, east/e, south/s, west/w" << endl;
-    cout << "          search shelf/shelves or pot/pots, take key/note" << endl;
-    cout << "          read/use note, unlock gate, pull lever, inventory, quit/q" << endl;
+    cout << "          search, take, read/use, unlock, inventory/i, quit/q" << endl;
 }
 
 void takeItem(const string& itemName, int currentRoom, bool keyFound, bool noteFound,
@@ -44,7 +45,7 @@ void takeItem(const string& itemName, int currentRoom, bool keyFound, bool noteF
     if (itemName.empty()) {
         cout << "Take what?" << endl;
     } else if (itemName == "key" && currentRoom == GREENHOUSE && !keyFound) {
-        cout << "Search the greenhouse first." << endl;
+        cout << "Search the pots first." << endl;
     } else if (itemName == "key" && currentRoom == GREENHOUSE && !keyTaken) {
         hasKey = true;
         keyTaken = true;
@@ -107,7 +108,7 @@ int main() {
 
     string roomDescriptions[NUM_ROOMS] = {
         "A quiet hall with portraits watching every move.",
-        "Warm sunlight shines on rows of plants and dusty pots.",
+        "Warm sunlight shines on rows of plants beside a red pot, a blue pot, and a cracked clay pot.",
         "Tall shelves hold old books beneath a brass reading lamp.",
         "The locked gate to freedom stands before you.",
         "Cold, damp stone closes in around you. Rusted rings are fixed to the walls, and an old wooden lever protrudes beside a dark crack in the floor."
@@ -135,17 +136,27 @@ int main() {
     bool gateUnlocked = false;
     bool keyTaken = false;
     bool keyFound = false;
+    bool searchedRedPot = false;
+    bool searchedBluePot = false;
+    bool searchedCrackedPot = false;
     bool noteFound = false;
     bool hasNote = false;
     bool trapped = false;
     int currentRoom = ENTRANCE;
 
-    cout << "THE GREENHOUSE ESCAPE" << endl;
-    cout << "A sign reads: Find the gate key, unlock the courtyard gate, and escape." << endl;
+    const string divider(52, '=');
+    const string thinDivider(52, '-');
+
+    cout << divider << endl;
+    cout << "             THE GREENHOUSE ESCAPE" << endl;
+    cout << divider << endl;
+    cout << "Objective: Find the gate key, unlock the courtyard gate, and escape." << endl;
     cout << "Type 'help' at any time for commands." << endl;
 
     while (gameRunning) {
-        cout << "\nYou are in the " << roomNames[currentRoom] << "." << endl;
+        cout << "\n" << divider << endl;
+        cout << "  " << roomNames[currentRoom] << endl;
+        cout << thinDivider << endl;
         cout << roomDescriptions[currentRoom] << endl;
 
         if (currentRoom == ENTRANCE) {
@@ -166,7 +177,8 @@ int main() {
         cout << endl;
 
         string inputLine;
-        cout << "\nWhat would you like to do? ";
+        cout << thinDivider << endl;
+        cout << "> ";
         if (!getline(cin, inputLine)) {
             break;
         }
@@ -215,29 +227,52 @@ int main() {
             showHelp();
         } else if (command == "search") {
             string target;
-            commandInput >> target;
+            string detail;
+            commandInput >> target >> detail;
             for (char &character : target) {
                 character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
             }
+            for (char &character : detail) {
+                character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
+            }
 
-            if (target.empty()) {
-                if (currentRoom == LIBRARY) {
-                    cout << "Search where? Try 'search shelf' or 'search shelves'." << endl;
-                } else if (currentRoom == GREENHOUSE) {
-                    cout << "Search where? Try 'search pot' or 'search pots'." << endl;
+            if (currentRoom == GREENHOUSE) {
+                if (target.empty() || target == "pot" || target == "pots") {
+                    cout << "Which pot? Try 'search red pot', 'search blue pot', or 'search cracked pot'." << endl;
+                } else if (!detail.empty() && detail != "pot" && detail != "pots") {
+                    cout << "You do not see that pot. Try searching the red, blue, or cracked pot." << endl;
+                } else if (target == "red") {
+                    if (searchedRedPot) {
+                        cout << "You already searched the red pot. It was empty." << endl;
+                    } else {
+                        searchedRedPot = true;
+                        cout << "You search the red pot. It is empty." << endl;
+                    }
+                } else if (target == "blue") {
+                    if (searchedBluePot) {
+                        cout << "You already searched the blue pot. It was empty." << endl;
+                    } else {
+                        searchedBluePot = true;
+                        cout << "You search the blue pot. It is empty." << endl;
+                    }
+                } else if (target == "cracked") {
+                    if (!searchedCrackedPot) {
+                        searchedCrackedPot = true;
+                        keyFound = true;
+                        cout << "You search the cracked clay pot and find a brass gate key. Use 'take key' to pick it up." << endl;
+                    } else if (keyTaken) {
+                        cout << "You already took the gate key from the cracked clay pot." << endl;
+                    } else {
+                        cout << "The gate key is still in the cracked clay pot. Use 'take key' to pick it up." << endl;
+                    }
                 } else {
-                    cout << "There is nothing here that needs searching." << endl;
+                    cout << "You do not see that pot. Try searching the red, blue, or cracked pot." << endl;
                 }
-            } else if (currentRoom == GREENHOUSE && target != "pot" && target != "pots") {
-                cout << "You find nothing useful there. Try 'search pot' or 'search pots'." << endl;
-            } else if (currentRoom == GREENHOUSE && !keyFound) {
-                keyFound = true;
-                cout << "You search beneath a red flowerpot and find a brass gate key. Use 'take key' to pick it up." << endl;
-            } else if (currentRoom == GREENHOUSE && keyTaken) {
-                cout << "You already took the gate key from beneath the red flowerpot." << endl;
-            } else if (currentRoom == GREENHOUSE) {
-                cout << "The gate key is still beneath the red flowerpot. Use 'take key' to pick it up." << endl;
-            } else if (currentRoom == LIBRARY && target != "shelf" && target != "shelves") {
+            } else if (currentRoom == LIBRARY && target.empty()) {
+                cout << "Search where? Try 'search shelf' or 'search shelves'." << endl;
+            } else if (currentRoom == LIBRARY &&
+                       ((target != "shelf" && target != "shelves") ||
+                        (!detail.empty() && detail != "shelf" && detail != "shelves"))) {
                 cout << "You find nothing useful there. Try 'search shelf' or 'search shelves'." << endl;
             } else if (currentRoom != LIBRARY) {
                 cout << "There is nothing here that needs searching." << endl;
@@ -263,33 +298,32 @@ int main() {
                 character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
             }
             unlockGate(target, currentRoom, hasKey, gateUnlocked);
-        } else if (command == "pull") {
-            string target;
-            commandInput >> target;
-            for (char &character : target) {
-                character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
-            }
-            if (target != "lever") {
-                cout << "Pull what?" << endl;
-            } else if (currentRoom != LEVER_ROOM) {
-                cout << "There is no lever here." << endl;
-            } else {
-                trapped = true;
-                gameRunning = false;
-                cout << "The old lever groans. The floor opens beneath you, dropping you into a deep pit." << endl;
-            }
         } else if (command == "read" || command == "use") {
             string itemName;
             commandInput >> itemName;
             for (char &character : itemName) {
                 character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
             }
-            if (itemName != "note") {
-                cout << "You cannot read that." << endl;
-            } else if (!hasNote) {
+            if (itemName.empty()) {
+                cout << (command == "read" ? "Read what?" : "Use what?") << endl;
+            } else if (command == "read" && itemName != "note") {
+                cout << "You can only read the note." << endl;
+            } else if (command == "read" && !hasNote) {
                 cout << "You do not have a note to read." << endl;
-            } else {
+            } else if (command == "read") {
                 cout << "The note reads: 'The gate key was hidden where the plants grow.'" << endl;
+            } else if (itemName == "lever" && currentRoom != LEVER_ROOM) {
+                cout << "There is no lever here." << endl;
+            } else if (itemName == "lever") {
+                trapped = true;
+                gameRunning = false;
+                cout << "The old lever groans. The floor opens beneath you, dropping you into a deep pit." << endl;
+            } else if (itemName == "note" && !hasNote) {
+                cout << "You do not have a note to use." << endl;
+            } else if (itemName == "note") {
+                cout << "The note reads: 'The gate key was hidden where the plants grow.'" << endl;
+            } else {
+                cout << "You cannot use that." << endl;
             }
         } else if (command == "inventory" || command == "i") {
             showInventory(hasKey, hasNote);
@@ -301,6 +335,7 @@ int main() {
 
     }
 
+    cout << "\n" << divider << endl;
     if (escaped) {
         cout << "\nThe gate swings open. You step into the sunlight - you escaped!" << endl;
     } else if (trapped) {
@@ -310,5 +345,6 @@ int main() {
     }
 
     cout << "Thanks for playing!" << endl;
+    cout << divider << endl;
     return 0;
 }
