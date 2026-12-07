@@ -97,7 +97,7 @@ int main() {
         "Warm sunlight shines on rows of plants and dusty pots.",
         "Tall shelves hold old books beneath a brass reading lamp.",
         "The locked gate to freedom stands before you.",
-        "A narrow stone room holds an old wooden lever set into the wall."
+        "Cold, damp stone closes in around you. Rusted rings are fixed to the walls, and an old wooden lever protrudes beside a dark crack in the floor."
     };
 
     int connections[NUM_ROOMS][NUM_DIRECTIONS];
