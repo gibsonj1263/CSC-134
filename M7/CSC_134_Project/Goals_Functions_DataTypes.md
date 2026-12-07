@@ -8,7 +8,7 @@ Find the gate key, return to the Entrance Hall, unlock the gate, and enter the C
 
 | Room | Description | Exits and notable details |
 | --- | --- | --- |
-| Entrance Hall | A quiet hall with portraits watching every move. | South of the Library, east to the Courtyard, and south to the Greenhouse. A sign points east to the courtyard gate. |
+| Entrance Hall | A quiet hall with portraits watching every move. | South of the Library, west of the Courtyard, and north of the Greenhouse. A sign points east to the courtyard gate. |
 | Greenhouse | Warm sunlight shines on rows of plants and dusty pots. | South of the Entrance Hall. The gate key is beneath a red flowerpot until collected. |
 | Library | Tall shelves hold old books beneath a brass reading lamp. | North of the Entrance Hall. A note hints that the key is where the plants grow. |
 | Courtyard | The locked gate to freedom stands before you. | East of the Entrance Hall. The player can enter from the Entrance Hall only after unlocking the gate. |
