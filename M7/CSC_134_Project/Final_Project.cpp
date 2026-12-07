@@ -1,8 +1,8 @@
 /*
 CSC - 134
-M6HW1 - Choose Your Own Adventure (Gold)
+M7FINAL_PROJECT - The Greenhouse Escape
 [Gibsonj] - [GPT-6 Luna]
-11/30/26
+12/6/26
 */
 
 #include <iostream>
