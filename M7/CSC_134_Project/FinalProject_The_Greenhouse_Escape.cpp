@@ -24,6 +24,7 @@ enum Room {
     GREENHOUSE,
     LIBRARY,
     COURTYARD,
+    LEVER_ROOM,
     NUM_ROOMS
 };
 
@@ -34,16 +35,18 @@ enum Item {
 
 void showHelp() {
     cout << "Commands: north/n, east/e, south/s, west/w" << endl;
-    cout << "          take key, unlock gate, look, inventory, quit/q" << endl;
+    cout << "          search, take key, unlock gate, pull lever, look, inventory, quit/q" << endl;
 }
 
 void look(int currentRoom, const string roomNames[]) {
     cout << "You search the " << roomNames[currentRoom] << " carefully." << endl;
 }
 
-void takeItem(const string& itemName, int currentRoom, bool& hasKey, bool& keyTaken) {
+void takeItem(const string& itemName, int currentRoom, bool keyFound, bool& hasKey, bool& keyTaken) {
     if (itemName.empty()) {
         cout << "Take what?" << endl;
+    } else if (itemName == "key" && currentRoom == GREENHOUSE && !keyFound) {
+        cout << "Search the greenhouse first." << endl;
     } else if (itemName == "key" && currentRoom == GREENHOUSE && !keyTaken) {
         hasKey = true;
         keyTaken = true;
@@ -92,7 +95,8 @@ int main() {
         "A quiet hall with portraits watching every move.",
         "Warm sunlight shines on rows of plants and dusty pots.",
         "Tall shelves hold old books beneath a brass reading lamp.",
-        "The locked gate to freedom stands before you."
+        "The locked gate to freedom stands before you.",
+        "A narrow stone room holds an old wooden lever set into the wall."
     };
 
     int connections[NUM_ROOMS][NUM_DIRECTIONS];
@@ -105,15 +109,20 @@ int main() {
     connections[ENTRANCE][NORTH] = LIBRARY;
     connections[ENTRANCE][EAST] = COURTYARD;
     connections[ENTRANCE][SOUTH] = GREENHOUSE;
+    connections[ENTRANCE][WEST] = LEVER_ROOM;
     connections[GREENHOUSE][NORTH] = ENTRANCE;
     connections[LIBRARY][SOUTH] = ENTRANCE;
     connections[COURTYARD][WEST] = ENTRANCE;
+    connections[LEVER_ROOM][EAST] = ENTRANCE;
 
     bool gameRunning = true;
     bool escaped = false;
     bool hasKey = false;
     bool gateUnlocked = false;
     bool keyTaken = false;
+    bool keyFound = false;
+    bool noteFound = false;
+    bool trapped = false;
     int currentRoom = ENTRANCE;
 
     cout << "THE GREENHOUSE ESCAPE" << endl;
@@ -124,12 +133,6 @@ int main() {
         cout << "\nYou are in the " << roomNames[currentRoom] << "." << endl;
         cout << roomDescriptions[currentRoom] << endl;
 
-        if (currentRoom == GREENHOUSE && !keyTaken) {
-            cout << "A brass gate key glints beneath a red flowerpot." << endl;
-        }
-        if (currentRoom == LIBRARY) {
-            cout << "A note says: 'The gate key was hidden where the plants grow.'" << endl;
-        }
         if (currentRoom == ENTRANCE) {
             cout << "A sign reads: 'East courtyard gate - key required.'" << endl;
         }
@@ -195,6 +198,20 @@ int main() {
 
         if (command == "help" || command == "h") {
             showHelp();
+        } else if (command == "search") {
+            if (currentRoom == GREENHOUSE && !keyFound) {
+                keyFound = true;
+                cout << "You search beneath a red flowerpot and find a brass gate key." << endl;
+            } else if (currentRoom == GREENHOUSE) {
+                cout << "You have already found the gate key beneath the red flowerpot." << endl;
+            } else if (currentRoom != LIBRARY) {
+                cout << "There is nothing here that needs searching." << endl;
+            } else if (!noteFound) {
+                noteFound = true;
+                cout << "You search the shelves and find a note: 'The gate key was hidden where the plants grow.'" << endl;
+            } else {
+                cout << "You have already found and read the note." << endl;
+            }
         } else if (command == "look" || command == "l") {
             look(currentRoom, roomNames);
         } else if (command == "take") {
@@ -203,7 +220,7 @@ int main() {
             for (char &character : itemName) {
                 character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
             }
-            takeItem(itemName, currentRoom, hasKey, keyTaken);
+            takeItem(itemName, currentRoom, keyFound, hasKey, keyTaken);
         } else if (command == "unlock") {
             string target;
             commandInput >> target;
@@ -211,6 +228,21 @@ int main() {
                 character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
             }
             unlockGate(target, currentRoom, hasKey, gateUnlocked);
+        } else if (command == "pull") {
+            string target;
+            commandInput >> target;
+            for (char &character : target) {
+                character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
+            }
+            if (target != "lever") {
+                cout << "Pull what?" << endl;
+            } else if (currentRoom != LEVER_ROOM) {
+                cout << "There is no lever here." << endl;
+            } else {
+                trapped = true;
+                gameRunning = false;
+                cout << "The old lever groans. The floor opens beneath you, dropping you into a deep pit." << endl;
+            }
         } else if (command == "inventory" || command == "i") {
             showInventory(hasKey);
         } else if (command == "quit" || command == "q") {
@@ -223,6 +255,8 @@ int main() {
 
     if (escaped) {
         cout << "\nThe gate swings open. You step into the sunlight - you escaped!" << endl;
+    } else if (trapped) {
+        cout << "\nThere is no way out. You are trapped in the pit forever." << endl;
     } else {
         cout << "\nYou leave the greenhouse adventure unfinished." << endl;
     }
